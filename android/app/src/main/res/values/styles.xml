@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Navette Phoenix 28</string>
+    <string name="app_name">Navette Phoenix</string>
     <style name="BaseTheme" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#9B2A0D</item>
         <item name="colorOnPrimary">#FFFFFF</item>

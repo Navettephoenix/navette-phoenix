@@ -35,7 +35,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 20
-        versionName = "20.0"
+        versionName = "20.1"
         manifestPlaceholders["mapsAndroidKey"] = mapsKey.get()
         buildConfigField("boolean", "HAS_MAPS", mapsKey.get().isNotBlank().toString())
         buildConfigField("String", "BOOKING_EMAIL", JsonOutput.toJson(contactEmail.get()))

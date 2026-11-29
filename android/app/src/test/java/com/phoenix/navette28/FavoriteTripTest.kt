@@ -4,6 +4,7 @@ import android.content.Context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +55,29 @@ class FavoriteTripTest {
             }
             assertTrue(rejected)
             assertNull(FavoriteTrip.load(prefs))
+        }
+    }
+
+    @Test fun identicalPlacesInAnOlderFavoriteAreHiddenAndCannotBeSavedAgain() {
+        Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
+            val prefs = controller.get().getSharedPreferences("favorite-same-place", Context.MODE_PRIVATE)
+            val route = mapOf(
+                "departureCommune" to "Senonches", "departure" to "Senonches",
+                "arrivalCommune" to "Senonches", "arrival" to "SENONCHES",
+            )
+            // Emulates data saved by an older version, before route validation.
+            prefs.edit().apply {
+                route.forEach { (key, value) -> putString(key, value) }
+                putBoolean("saved", true)
+            }.commit()
+            assertNull(FavoriteTrip.load(prefs))
+            assertThrows(IllegalArgumentException::class.java) { FavoriteTrip.save(prefs, route) }
+
+            FavoriteTrip.save(prefs, route + mapOf(
+                "departureDetail" to "Mairie", "departure" to "Senonches · Mairie",
+                "arrivalDetail" to "Gare routière", "arrival" to "Senonches · Gare routière",
+            ))
+            assertEquals("Senonches · Gare routière", FavoriteTrip.load(prefs)?.get("arrival"))
         }
     }
 }

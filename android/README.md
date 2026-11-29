@@ -1,10 +1,10 @@
-# Navette Phoenix 28 · V20
+# Navette Phoenix · V20.1
 
 Application Android Kotlin et Gradle Kotlin DSL pour Phoenix LTS. L’accueil permet de réserver une navette, de demander un devis et de consulter les destinations. Le parcours de réservation comprend le trajet, les coordonnées et le récapitulatif.
 
 | Réglage | Valeur |
 |---|---|
-| Version | 20.0, code 20 |
+| Version | 20.1, code 20 provisoire à vérifier dans Play Console |
 | Identifiant de test | `com.phoenix.navette28` |
 | Identifiant Google Play | `com.phoenix.navette` |
 | Système minimal | Android 7.0, API 24 |
@@ -40,6 +40,16 @@ Depuis le terminal Windows d’Android Studio, `./gradlew.bat :app:assembleDebug
 - Fonctions. Dans `firebase/functions`, exécuter `npm ci` puis `npm test` avec Node.js 22.
 - Relais Google. Depuis le dossier Android, exécuter `node --test google-apps-script/relay.test.mjs` avec Node.js 22.
 - Firestore. Dans `firebase`, exécuter `firebase emulators:exec --only firestore --project demo-navette-phoenix "npm --prefix functions run test:emulator"`. Les tests utilisent des données fictives et un projet de démonstration local.
+
+## Vérification V20.1 du 29 novembre 2026
+
+La compilation, les **45 tests Android du dépôt** et Android Lint ont réussi. Lint relève zéro erreur et 22 avertissements. Trois contrôles supplémentaires du rendu natif ont généré les écrans de téléphone, de texte agrandi et de tablette pour inspection. Les suites Node du relais et de la tarification ont réussi. L’APK de débogage mesure 16,5 Mo et passe les contrôles de signature et d’alignement ZIP et ELF de 16 Ko.
+
+L’APK de test compile avec le nom Navette Phoenix et la version 20.1. Le manifeste release conserve `com.phoenix.navette`, API minimale 24 et cible 37. La clé d’importation, le code supérieur au maximum Play Console et le bundle signé restent à vérifier avant diffusion.
+
+Le parcours conserve une action principale visible aux trois étapes, des marges adaptées à la caméra et au clavier, et une largeur centrée sur tablette. Les tests couvrent aussi les favoris anciens invalides et les dates lorsque le téléphone est réglé hors de France. Les essais de relais Google sont simulés. La configuration Firebase privée est présente sur le PC du propriétaire.
+
+La politique publique reste à actualiser pour décrire les formulaires intégrés et la transmission via Firebase et Google Apps Script. Les accusés e-mail clients restent désactivés.
 
 ## Bilan du 22 novembre 2026
 

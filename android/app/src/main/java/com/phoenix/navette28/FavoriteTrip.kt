@@ -16,16 +16,11 @@ internal object FavoriteTrip {
     fun load(prefs: SharedPreferences): Map<String, String>? {
         if (!prefs.getBoolean("saved", false)) return null
         val route = keys.associateWith { prefs.getString(it, "").orEmpty() }
-        return route.takeIf {
-            it["departureCommune"].orEmpty().isNotBlank() &&
-                it["arrivalCommune"].orEmpty().isNotBlank() &&
-                it["departure"].orEmpty().isNotBlank() &&
-                it["arrival"].orEmpty().isNotBlank()
-        }
+        return route.takeIf(::validRoute)
     }
 
     fun save(prefs: SharedPreferences, values: Map<String, String>) {
-        require(keysOfRoutePresent(values)) { "Le trajet doit être renseigné avant sa mémorisation." }
+        require(validRoute(values)) { "Choisissez deux lieux différents avant de mémoriser le trajet." }
         prefs.edit {
             clear()
             keys.forEach { putString(it, values[it].orEmpty()) }
@@ -35,7 +30,15 @@ internal object FavoriteTrip {
 
     fun clear(prefs: SharedPreferences) = prefs.edit { clear() }
 
-    private fun keysOfRoutePresent(values: Map<String, String>) =
-        listOf("departureCommune", "arrivalCommune", "departure", "arrival")
-            .all { !values[it].isNullOrBlank() }
+    private fun validRoute(values: Map<String, String>): Boolean {
+        val departure = values["departure"].orEmpty().trim()
+        val arrival = values["arrival"].orEmpty().trim()
+        return departure.length in 3..250 && arrival.length in 3..250 &&
+            !departure.equals(arrival, ignoreCase = true) &&
+            listOf("departure", "arrival").all { key ->
+                val commune = values["${key}Commune"].orEmpty()
+                commune.isNotBlank() && (commune != PricingCalculator.AUTRE_COMMUNE ||
+                    !values["${key}Detail"].isNullOrBlank())
+            }
+    }
 }

@@ -6,7 +6,6 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -165,10 +164,13 @@ class MainActivity : AppCompatActivity() {
         }
         if (next != Screen.HOME && next != Screen.RECEIPT) {
             val header = column().apply {
-                setPadding(dp(20), dp(14), dp(20), dp(2))
+                setPadding(dp(20), dp(6), dp(20), dp(2))
             }
             header.backLink { back() }.isEnabled = !sending && !requestingNotifications
-            page.addView(header, LinearLayout.LayoutParams(-1, -2))
+            val headerFrame = FrameLayout(this).apply {
+                addView(header, FrameLayout.LayoutParams(width, -2, Gravity.CENTER_HORIZONTAL))
+            }
+            page.addView(headerFrame, LinearLayout.LayoutParams(-1, -2))
         }
         page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         ViewCompat.setOnApplyWindowInsetsListener(page) { view, insets ->
@@ -235,7 +237,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) }
         }
         column.addView(brand, -1, -2)
-        column.space(14)
+        column.space(18)
         val header = column().apply {
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(0xFF30231D.toInt(), 0xFF542B1C.toInt())).apply { cornerRadius = dp(20).toFloat() }
@@ -243,25 +245,21 @@ class MainActivity : AppCompatActivity() {
         val photo = ShapeableImageView(this).apply {
             setImageResource(R.drawable.perche_navette)
             adjustViewBounds = true
-            maxHeight = dp(176)
+            maxHeight = dp(188)
             scaleType = ImageView.ScaleType.CENTER_CROP
             shapeAppearanceModel = ShapeAppearanceModel.builder()
                 .setTopLeftCornerSize(dp(20).toFloat()).setTopRightCornerSize(dp(20).toFloat()).build()
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         header.addView(photo, -1, -2)
-        val booking = column().apply { setPadding(dp(16), dp(14), dp(16), dp(16)) }
+        val booking = column().apply { setPadding(dp(18), dp(18), dp(18), dp(18)) }
         header.addView(booking, -1, -2)
         booking.label("Navettes dans le Perche", 22f, Color.WHITE, bold = true)
         booking.label("Transport à la demande et transferts privés", 15f, 0xFFFFE9DC.toInt())
-        booking.space(12)
-        booking.action(Service.NAVETTE.label, true, R.drawable.ic_navette) { start(Service.NAVETTE) }.apply {
-            backgroundTintList = ColorStateList.valueOf(Color.WHITE)
-            setTextColor(Palette.ink)
-            iconTint = ColorStateList.valueOf(Palette.sun)
-        }
+        booking.space(16)
+        booking.action(Service.NAVETTE.label, true, R.drawable.ic_navette) { start(Service.NAVETTE) }
         column.addView(header, -1, -2)
-        column.space(10)
+        column.space(12)
         column.action("Demander un devis", iconRes = R.drawable.ic_devis) { start(Service.DEVIS) }
         column.space(14)
         val links = column.panel()
@@ -291,11 +289,11 @@ class MainActivity : AppCompatActivity() {
         FavoriteTrip.load(favoriteTripStorage)?.let { saved ->
             val favorite = column.panel("Mon trajet habituel")
             favorite.label(
-                "${saved["departureCommune"]} → ${saved["arrivalCommune"]}",
+                "${saved["departure"]} → ${saved["arrival"]}",
                 16f, Palette.muted
             )
             favorite.space(8)
-            favorite.action("Reprendre mon trajet favori") {
+            favorite.navigationLink("Reprendre mon trajet favori", R.drawable.ic_destinations) {
                 values.putAll(saved)
                 render(Screen.TRIP)
             }
@@ -306,10 +304,10 @@ class MainActivity : AppCompatActivity() {
             column.space(12)
         }
         var updateFare: () -> Unit = {}
-        val departurePanel = column.panel("01  ·  Votre départ")
+        val departurePanel = column.panel("Votre départ")
         communeField(departurePanel, "Départ", "departure") { updateFare() }
         column.space(12)
-        val arrivalPanel = column.panel("02  ·  Votre destination")
+        val arrivalPanel = column.panel("Votre destination")
         communeField(arrivalPanel, "Arrivée", "arrival") { updateFare() }
         column.space(8)
         column.navigationLink("Mémoriser ce trajet sur cet appareil") {
@@ -376,8 +374,11 @@ class MainActivity : AppCompatActivity() {
         val zoneLabel = price.label("", 16f, Palette.ink, bold = true)
         price.space(6)
         val singleLabel = price.label("", 15f)
-        price.space(7)
-        val totalLabel = price.label("", 25f, Palette.sun, bold = true)
+        val totalArea = column().apply { visibility = View.GONE }
+        price.addView(totalArea, -1, -2)
+        totalArea.space(8)
+        val totalLabel = totalArea.label("", 28f, Palette.sun, bold = true)
+        totalArea.space(8)
         price.space(6)
         price.label("Prix indicatif. Le montant final sera confirmé avant la réservation.", 15f, Palette.muted)
         val quoteButton = price.action("Demander un devis") {
@@ -390,34 +391,40 @@ class MainActivity : AppCompatActivity() {
                 value("departureCommune"), value("arrivalCommune"), roundTrip,
                 value("passengers").toIntOrNull() ?: 1
             )
-            if (result is PricingCalculator.Resultat.Tarif) {
-                zoneLabel.text = "Zone ${result.zone} · ${result.prixParPassager} € par passager"
-                singleLabel.text = "${value("passengers")} passager(s) : ${result.prixTotalTrajet} € le trajet"
-                totalLabel.text = if (roundTrip) "Total aller-retour : ${result.prixTotal} €"
-                    else "Total : ${result.prixTotal} €"
-                quoteButton.visibility = View.GONE
-            } else if (value("departureCommune").isBlank() || value("arrivalCommune").isBlank()) {
-                zoneLabel.text = "Votre tarif apparaîtra ici"
-                singleLabel.text = "Choisissez une commune de départ et une destination pour afficher le tarif estimé."
-                totalLabel.text = ""
-                quoteButton.visibility = View.GONE
-            } else {
-                zoneLabel.text = "Tarif sur devis"
-                singleLabel.text = "Trajet hors zone ou entre secteurs : nous vous communiquerons un tarif personnalisé."
-                totalLabel.text = ""
-                quoteButton.visibility = if (service == Service.DEVIS) View.GONE else View.VISIBLE
+            totalArea.visibility = View.GONE
+            when {
+                value("departureCommune").isBlank() || value("arrivalCommune").isBlank() -> {
+                    zoneLabel.text = "Choisissez votre trajet"
+                    singleLabel.text = "Le prix estimé s’affichera après le choix du départ et de l’arrivée."
+                    quoteButton.visibility = View.GONE
+                }
+                booking().validateAddresses() != null -> {
+                    zoneLabel.text = "Précisez deux lieux différents"
+                    singleLabel.text = "Pour un trajet dans la même commune, indiquez les adresses de prise en charge et d’arrivée."
+                    quoteButton.visibility = View.GONE
+                }
+                result is PricingCalculator.Resultat.Tarif -> {
+                    zoneLabel.text = "Zone ${result.zone} · ${result.prixParPassager} € par passager"
+                    val count = value("passengers").toIntOrNull() ?: 1
+                    val passengers = resources.getQuantityString(R.plurals.passengers, count, count)
+                    singleLabel.text = "$passengers · ${result.prixTotalTrajet} € pour un aller simple"
+                    totalLabel.text = if (roundTrip) "Total aller-retour : ${result.prixTotal} €"
+                        else "Total : ${result.prixTotal} €"
+                    totalArea.visibility = View.VISIBLE
+                    quoteButton.visibility = View.GONE
+                }
+                else -> {
+                    zoneLabel.text = "Tarif sur devis"
+                    singleLabel.text = "Pour ce trajet, notre équipe vous proposera un prix personnalisé."
+                    quoteButton.visibility = if (service == Service.DEVIS) View.GONE else View.VISIBLE
+                }
             }
         }
         updateFare()
         column.space(12)
         column.navigationLink("Consulter les tarifs par zones", R.drawable.ic_devis) { render(Screen.TARIFFS) }
         column.space(8)
-        // Action toujours visible, hors du contenu défilant et au-dessus de la navigation Android.
-        val footer = column().apply {
-            setPadding(dp(20), dp(10), dp(20), dp(10))
-            setBackgroundColor(Palette.paper)
-        }
-        footer.action(if (beforeEdit == null) "Continuer" else "Enregistrer les modifications", true) {
+        primaryAction(if (beforeEdit == null) "Continuer" else "Enregistrer les modifications") {
             val issue = booking().validateTrip(returnRequested = roundTrip)
             when {
                 issue != null -> feedback.show(issue)
@@ -425,7 +432,19 @@ class MainActivity : AppCompatActivity() {
                 else -> render(Screen.CONTACT_FORM)
             }
         }
+    }
+
+    private fun primaryAction(title: String, action: () -> Unit): MaterialButton {
+        val footer = FrameLayout(this).apply {
+            setBackgroundColor(Palette.paper)
+            setPadding(0, dp(8), 0, dp(10))
+        }
+        val content = column().apply { setPadding(dp(20), 0, dp(20), 0) }
+        val width = if (resources.configuration.screenWidthDp >= 560) dp(560) else -1
+        footer.addView(content, FrameLayout.LayoutParams(width, -2, Gravity.CENTER_HORIZONTAL))
+        val button = content.action(title, true, call = action)
         page.addView(footer, LinearLayout.LayoutParams(-1, -2))
+        return button
     }
 
     /** A commune is selected from a searchable list; detailed pickup points remain free-form. */
@@ -500,9 +519,11 @@ class MainActivity : AppCompatActivity() {
         val searchOptions = column()
         parent.addView(searchOptions, LinearLayout.LayoutParams(-1, -2))
         searchOptions.visibility = View.GONE
-        val toggleSearch = parent.navigationLink("Recherche d’adresse (optionnelle)  +", R.drawable.ic_destinations) {
+        lateinit var toggleSearch: MaterialButton
+        toggleSearch = parent.navigationLink("Recherche d’adresse (optionnelle)  +", R.drawable.ic_destinations) {
             val expanded = searchOptions.visibility != View.VISIBLE
             searchOptions.visibility = if (expanded) View.VISIBLE else View.GONE
+            toggleSearch.text = if (expanded) "Masquer la recherche d’adresse" else "Recherche d’adresse (optionnelle)  +"
         }
         lateinit var searchButton: MaterialButton
         searchButton = searchOptions.navigationLink("Rechercher une adresse (IGN)", R.drawable.ic_destinations) {
@@ -578,9 +599,9 @@ class MainActivity : AppCompatActivity() {
         column.addView(agreement)
         feedback.control("consent", column, agreement)
         column.space(10)
-        column.action("Politique de confidentialité") { showPrivacy() }
+        column.navigationLink("Politique de confidentialité") { showPrivacy() }
         column.space(10)
-        column.action(if (beforeEdit == null) "Vérifier ma demande" else "Enregistrer les modifications", true) {
+        primaryAction(if (beforeEdit == null) "Vérifier ma demande" else "Enregistrer les modifications") {
             booking().validateContact()?.let(feedback::show) ?: finishEdit()
         }
     }
@@ -617,12 +638,16 @@ class MainActivity : AppCompatActivity() {
         trip.space(8)
         val fare = current.pricing
         if (fare is PricingCalculator.Resultat.Tarif) {
-            val tarif = trip.panel("Tarif estimé")
-            tarif.label("Zone ${fare.zone} · ${fare.secteur.label}", 16f, bold = true)
-            tarif.label("${fare.prixParPassager} € par passager × ${current.passengers} passager(s)", 15f)
-            tarif.label("${fare.prixTotalTrajet} € par trajet", 15f)
-            tarif.label("Total${if (roundTrip) " aller-retour" else ""} : ${fare.prixTotal} €",
-                24f, Palette.sun, bold = true)
+            trip.rule()
+            trip.space(12)
+            trip.label("Tarif estimé", 14f, Palette.muted)
+            trip.label("Zone ${fare.zone} · ${fare.secteur.label}", 16f, bold = true)
+            trip.label("${fare.prixParPassager} € par passager · $passengers", 15f)
+            trip.label("${fare.prixTotalTrajet} € par trajet", 15f)
+            trip.space(6)
+            trip.label("Total${if (roundTrip) " aller-retour" else ""} : ${fare.prixTotal} €",
+                28f, Palette.sun, bold = true)
+            trip.space(8)
         } else {
             trip.label("Tarif sur devis", 20f, Palette.sun, bold = true)
         }
@@ -649,8 +674,8 @@ class MainActivity : AppCompatActivity() {
             column.label("L’envoi en ligne est indisponible. Vous pouvez contacter Phoenix LTS.", 15f, Palette.sun)
             column.space(8)
         }
-        val sendButton = column.action(if (sending) "Envoi en cours…" else "Envoyer ma demande", true) {
-            if (requestingNotifications) return@action
+        val sendButton = primaryAction(if (sending) "Envoi en cours…" else "Envoyer ma demande") {
+            if (requestingNotifications) return@primaryAction
             if (notifications && Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestingNotifications = true
@@ -887,6 +912,8 @@ class MainActivity : AppCompatActivity() {
         column.action("Notre site officiel") { open("https://www.navettephoenix.fr/".toUri()) }
         column.space(9)
         column.action("Politique de confidentialité") { showPrivacy() }
+        column.space(16)
+        column.label(getString(R.string.app_version, BuildConfig.VERSION_NAME), 14f, Palette.muted)
     }
 
     private fun showPrivacy() {
@@ -970,7 +997,7 @@ class MainActivity : AppCompatActivity() {
                 field.contentDescription = "$caption : ${Booking.displayDate(value(key))}"
                 feedback.changed(key)
             }, selected.year, selected.monthValue - 1, selected.dayOfMonth).apply {
-                datePicker.minDate = earliest.atStartOfDay(Booking.PARIS).toInstant().toEpochMilli()
+                datePicker.minDate = earliest.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
             }.show()
         }
         feedback.control(key, parent, field)

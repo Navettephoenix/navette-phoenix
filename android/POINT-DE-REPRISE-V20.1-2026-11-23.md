@@ -1,6 +1,22 @@
 # Navette Phoenix V20.1 — Point de reprise du 23 novembre 2026
 
-> Document de continuité. Ne pas modifier la logique de réservation, Firebase, les e-mails ou la configuration de publication sans tests. Aucun code applicatif n'a été modifié par cette prise de notes.
+## Reprise du 29 novembre 2026 — vérification et finition Android
+
+La nouvelle demande autorise la reprise du code de la V20.1 sur `refonte-v20-verifiee`. Le nom visible est harmonisé sur **Navette Phoenix** et `versionName` passe à **20.1**. L’identifiant Play est `com.phoenix.navette`. Le code de version par défaut reste provisoire et devra dépasser le maximum vérifié dans Play Console.
+
+L’accueil conserve le logo et la photo intégrée, avec une action principale rouille. Les trois étapes de réservation gardent leur action principale au-dessus du clavier et de la navigation système. Les commandes et le contenu sont centrés sur tablette. Le tarif occupe uniquement l’espace nécessaire et le récapitulatif évite les cartes imbriquées. Une ancienne donnée de favori avec deux lieux identiques est écartée. La sauvegarde de ce trajet est également refusée. Deux adresses distinctes dans une même commune restent acceptées.
+
+Les tests de régression couvrent les favoris anciens, les lieux identiques, la barre d’état et la caméra, le clavier aux trois étapes et le calendrier avec un téléphone réglé hors de France. Le calendrier conserve les jours choisis et les créneaux de réservation restent exprimés en heure de Paris.
+
+La compilation et les 45 tests Android du dépôt ont réussi, ainsi que trois contrôles supplémentaires avec rendu natif sur téléphone, en texte agrandi et sur tablette. Android Lint relève zéro erreur et 22 avertissements. Les suites Node du relais et de la tarification ont réussi. Le manifeste release généré indique `com.phoenix.navette`, version 20.1, API minimale 24 et cible 37. L’APK de débogage passe la signature et les contrôles ZIP et ELF de 16 Ko.
+
+Les vérifications sont exécutées sur une copie du dépôt avec les outils Android, sans la configuration Firebase privée du PC. Les essais de relais utilisent des simulations. La réception réelle confirmée dans le journal du 23 novembre reste la dernière preuve de livraison en production. Les accusés e-mail clients restent désactivés.
+
+La politique publique montrée dans les captures décrit encore l’ancien envoi par l’application e-mail. Sa mise à jour dans l’éditeur du site et la déclaration Play Console restent à finaliser avant publication. L’AAB signé reste à vérifier avec la clé d’importation du propriétaire.
+
+Pour récupérer cette finition sur le PC, lancer `git pull --ff-only origin refonte-v20-verifiee` dans le terminal Android Studio, puis **▶** avec le Pixel sélectionné.
+
+> Les sections suivantes conservent l’historique des reprises précédentes.
 
 ## Reprise du 29 novembre 2026 — site et confidentialité
 

@@ -10,6 +10,11 @@ import android.view.ViewGroup
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.TimePicker
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.tasks.Tasks
@@ -30,6 +35,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
+import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [24], qualifiers = "fr-rFR-w360dp-h640dp")
@@ -38,7 +46,7 @@ class MainActivityTest {
         Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
             val activity = controller.get()
             val window = activity.window.decorView
-            assertTrue(window.labels().contains("Navette Phoenix 28"))
+            assertTrue(window.labels().contains(activity.getString(R.string.app_name)))
             for (label in listOf(
                 "Réserver une navette", "Demander un devis", "Nos destinations", "Mes demandes",
                 "Notre site officiel", "Politique de confidentialité",
@@ -48,7 +56,7 @@ class MainActivityTest {
             window.button("Politique de confidentialité").performClick()
             assertTrue(window.labels().contains("Confidentialité et données personnelles"))
             window.button("Retour").performClick()
-            assertTrue(window.labels().contains("Navette Phoenix 28"))
+            assertTrue(window.labels().contains(activity.getString(R.string.app_name)))
         }
     }
 
@@ -56,8 +64,101 @@ class MainActivityTest {
         Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
             val window = controller.get().window.decorView
             window.button("Réserver une navette").performClick()
-            assertTrue(window.labels().contains("Votre tarif apparaîtra ici"))
+            assertTrue(window.labels().contains("Choisissez votre trajet"))
             assertFalse(window.labels().contains("Tarif sur devis"))
+        }
+    }
+
+    @Test fun calendarUsesTheCorrectMinimumDayWhenThePhoneIsOutsideFrance() {
+        val original = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+            Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
+                val window = controller.get().window.decorView
+                window.button("Réserver une navette").performClick()
+                window.field("Date du départ").editText!!.performClick()
+                val picker = (ShadowDialog.getLatestDialog() as DatePickerDialog).datePicker
+                assertEquals(LocalDate.now(Booking.PARIS),
+                    Instant.ofEpochMilli(picker.minDate).atZone(ZoneId.systemDefault()).toLocalDate())
+            }
+        } finally {
+            TimeZone.setDefault(original)
+        }
+    }
+
+    @Test fun identicalPlacesHaveNoEstimatedTotalAndCannotBeMemorized() {
+        Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            val prefs = activity.getSharedPreferences("navette-favorite-trip", android.content.Context.MODE_PRIVATE)
+            FavoriteTrip.clear(prefs)
+            val window = activity.window.decorView
+            window.button("Réserver une navette").performClick()
+            window.chooseCommune("Départ", "Senonches")
+            window.chooseCommune("Arrivée", "Senonches")
+            assertTrue(window.labels().contains("Précisez deux lieux différents"))
+            assertFalse(window.descendants().filterIsInstance<TextView>()
+                .any { it.isShown && it.text.toString().startsWith("Total :") })
+            window.button("Mémoriser ce trajet sur cet appareil").performClick()
+            assertNull(FavoriteTrip.load(prefs))
+            window.field("Arrivée · Adresse précise").editText!!.setText("Gare routière")
+            assertTrue(window.labels().contains("Total : 5 €"))
+        }
+    }
+
+    @Test
+    @Config(sdk = [35])
+    fun primaryActionsRemainOutsideTheScrollAndAboveTheKeyboardAtEveryStep() {
+        val draft = Bundle().apply {
+            putString("screen", "TRIP")
+            putBundle("form", Bundle().apply {
+                putString("departureCommune", "Senonches")
+                putString("arrivalCommune", "Digny")
+                putString("departure", "Senonches")
+                putString("arrival", "Digny")
+                putString("date", LocalDate.now(Booking.PARIS).plusDays(2).toString())
+                putString("time", "10:00")
+            })
+        }
+        Robolectric.buildActivity(MainActivity::class.java).setup(draft).use { controller ->
+            val activity = controller.get()
+            val window = activity.window.decorView
+            fun checkAction(label: String) {
+                val page = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+                val insets = WindowInsetsCompat.Builder()
+                    .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 28, 0, 0))
+                    .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(0, 44, 0, 0))
+                    .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 24))
+                    .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 210))
+                    .build()
+                ViewCompat.dispatchApplyWindowInsets(page, insets)
+                assertEquals(44, page.paddingTop)
+                assertEquals(210, page.paddingBottom)
+                val content = activity.findViewById<View>(android.R.id.content)
+                content.measure(View.MeasureSpec.makeMeasureSpec(activity.dp(360), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(activity.dp(760), View.MeasureSpec.EXACTLY))
+                content.layout(0, 0, activity.dp(360), activity.dp(760))
+                val button = window.button(label)
+                val scroll = activity.findViewById<ScrollView>(R.id.screen_scroll)
+                val footer = (page as LinearLayout).getChildAt(page.childCount - 1)
+                assertTrue(footer.top >= scroll.bottom)
+                assertTrue(footer.bottom <= page.height - page.paddingBottom)
+                val location = IntArray(2)
+                button.getLocationInWindow(location)
+                assertTrue(location[0] >= activity.dp(20))
+                assertTrue(location[0] + button.width <= content.width - activity.dp(20))
+                scroll.fullScroll(View.FOCUS_DOWN)
+                assertEquals(44, page.paddingTop)
+                assertTrue(button.isShown)
+            }
+            checkAction("Continuer")
+            window.button("Continuer").performClick()
+            checkAction("Vérifier ma demande")
+            window.field("Nom et prénom").editText!!.setText("Client test")
+            window.field("Téléphone").editText!!.setText("0600000000")
+            window.field("E-mail").editText!!.setText("test@example.test")
+            window.descendants().filterIsInstance<MaterialCheckBox>().single().isChecked = true
+            window.button("Vérifier ma demande").performClick()
+            checkAction("Envoyer ma demande")
         }
     }
 

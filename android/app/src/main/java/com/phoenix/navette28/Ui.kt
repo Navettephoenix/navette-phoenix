@@ -154,6 +154,7 @@ fun LinearLayout.quantity(
         contentDescription = context.getString(description)
         textSize = 21f
         minWidth = context.dp(48)
+        minimumWidth = context.dp(48)
         minHeight = context.dp(48)
         insetTop = 0
         insetBottom = 0
