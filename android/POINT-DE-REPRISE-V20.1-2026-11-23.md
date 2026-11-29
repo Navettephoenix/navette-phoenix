@@ -2,6 +2,15 @@
 
 > Document de continuité. Ne pas modifier la logique de réservation, Firebase, les e-mails ou la configuration de publication sans tests. Aucun code applicatif n'a été modifié par cette prise de notes.
 
+## Reprise du 29 novembre 2026 — site et confidentialité
+
+- Relecture de la page publique `https://www.navettephoenix.fr/politique` (copie indexée, dernière mise à jour affichée du 02/09/2025). La structure est celle d'un **site Google Sites**, mais **l'accès éditeur et le compte propriétaire restent à identifier**. Une page publique n'accorde pas l'accès au fichier source.
+- Nouvelle ébauche **non publiée** dans `android/POLITIQUE-CONFIDENTIALITE-V20-1-BROUILLON.md` (commit `9f3d16e`). Elle décrit le formulaire intégré, Firebase, Gmail, la recherche IGN, Google Maps, les favoris locaux et la demande de suppression, avec les validations juridiques et durées de conservation clairement signalées.
+- Ne **pas** publier cette ébauche sans vérifier les détails juridiques et la conservation effective. Ne **pas** activer `ENABLE_CUSTOMER_RECEIPTS_` pendant que l'accès à la page n'est pas rétabli.
+- Prochaine action utilisateur : consulter `https://drive.google.com/drive/u/0/my-drive`, chercher « Navette Phoenix » dans **Google Drive** en changeant de compte Google si besoin, puis ouvrir le fichier Google Sites pour éditer la page `/politique`. Si aucune entrée, vérifier propriétaire/partage du site, ne pas recréer un site à la place.
+
+---
+
 ## POINT DE REPRISE PRIORITAIRE — Pause après contrôle Google Apps Script (23/11/2026)
 
 **Ce bloc est la référence actuelle et remplace les indications de statut plus anciennes dans le journal ci-dessous. Pause demandée par l'utilisateur, sans action de production supplémentaire.**
