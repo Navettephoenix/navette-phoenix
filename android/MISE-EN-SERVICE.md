@@ -173,6 +173,10 @@ Pour activer uniquement la prise de demande et l’e-mail, déployer les fonctio
 
 ## 3. Google Play
 
+Depuis le terminal PowerShell du dossier Android, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\build-play-bundle.ps1` guide la construction de l’AAB signé. Le script demande le plus grand code déjà importé, le SHA-256 du certificat de clé d’importation, le fichier de clé existant et son alias. Les mots de passe sont saisis de manière masquée dans le terminal et les variables de signature sont restaurées à la fin.
+
+Le script utilise le code de version suivant, vérifie la présence de `com.phoenix.navette` dans le fichier Firebase retenu et lance les vérifications de signature du projet. Le résultat se trouve dans `app\build\outputs\bundle\release\app-release.aab`. Il faut disposer de la clé d’importation reconnue par cette application dans Play Console.
+
 1. Dans l’explorateur d’app bundles, relever le plus grand code déjà importé pour `com.phoenix.navette`. Le noter sous `navettePlayHighestVersionCode` dans le fichier Gradle personnel. Si le code 20 est déjà pris, indiquer un code supérieur sous `navettePlayVersionCode`.
 2. Relever l’empreinte SHA-256 du **certificat de clé d’importation** dans Play Console et la noter sous `navettePlayUploadSha256`. Configurer sur le PC les variables `NAVETTE_UPLOAD_STORE`, `NAVETTE_UPLOAD_ALIAS`, `NAVETTE_UPLOAD_STORE_PASSWORD` et `NAVETTE_UPLOAD_KEY_PASSWORD` avec la clé d’importation existante. La commande `./gradlew.bat :app:bundleRelease` vérifie ces éléments avant de générer le bundle.
 3. Téléverser l’AAB signé dans **Test et publication → Test interne**. Vérifier l’identifiant de paquet et le code de version dans le résumé.

@@ -1,5 +1,11 @@
 # Navette Phoenix V20.1 — Point de reprise du 23 novembre 2026
 
+## Création de l’AAB — 30 novembre 2026
+
+Le script `android/tools/build-play-bundle.ps1` guide la création du bundle signé depuis PowerShell 5.1. Il demande les valeurs Play Console et la clé d’importation existante, puis signe avec les mots de passe saisis localement. Il utilise le code suivant le maximum renseigné et restaure les variables de signature après succès ou échec.
+
+La génération complète de `:app:bundleRelease` a réussi avec une clé éphémère et une configuration Firebase de test. Le bundle produit a passé la vérification de signature et la validation de format avec bundletool. Le manifeste du bundle contient `com.phoenix.navette`, version 20.1, cible API 37 et code de test 21. Ce fichier de test reste dans l’espace de vérification local. Le bundle destiné à Play doit être généré sur le PC du propriétaire avec sa configuration et sa clé reconnue. Aucun bundle n’a été téléversé.
+
 ## Contrôle interne du 30 novembre 2026
 
 Les captures du propriétaire confirment une nouvelle réception réelle dans la boîte de réservation, puis l’affichage **En attente de confirmation** dans l’historique Android pour le même trajet, le même horaire et le même montant. La chaîne d’enregistrement, de transmission et de suivi actualisé est vérifiée sur cet essai. La confirmation du transport reste traitée par Phoenix LTS.
