@@ -1,5 +1,13 @@
 # Navette Phoenix V20.1 — Point de reprise du 23 novembre 2026
 
+## Contrôle interne du 30 novembre 2026
+
+Les captures du propriétaire confirment une nouvelle réception réelle dans la boîte de réservation, puis l’affichage **En attente de confirmation** dans l’historique Android pour le même trajet, le même horaire et le même montant. La chaîne d’enregistrement, de transmission et de suivi actualisé est vérifiée sur cet essai. La confirmation du transport reste traitée par Phoenix LTS.
+
+La relecture porte sur le code `2241e94`, dont les 45 tests Android avaient réussi. Les suites Node du relais et des tarifs ont été réexécutées avec succès. Deux tests supplémentaires contre un émulateur Firestore vérifient la lecture réservée au propriétaire, la protection des statuts, la limitation des demandes et le refus d’un montant incohérent. Une vérification locale distincte confirme l’enregistrement d’une demande d’effacement et le refus de l’accès par un tiers. Le service IGN a répondu à une recherche avec une adresse publique fictive de test.
+
+Les accusés e-mail clients restent désactivés dans le relais. Les demandes d’effacement sont enregistrées dans Firestore puis traitées par Phoenix LTS. La page de confidentialité publique et le bundle signé restent à finaliser avant publication Play. L’objet et le titre des e-mails actuels affichent encore Navette Phoenix 28, alors que l’application affiche Navette Phoenix.
+
 ## Reprise du 29 novembre 2026 — vérification et finition Android
 
 La nouvelle demande autorise la reprise du code de la V20.1 sur `refonte-v20-verifiee`. Le nom visible est harmonisé sur **Navette Phoenix** et `versionName` passe à **20.1**. L’identifiant Play est `com.phoenix.navette`. Le code de version par défaut reste provisoire et devra dépasser le maximum vérifié dans Play Console.
