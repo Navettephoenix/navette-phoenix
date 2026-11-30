@@ -1,5 +1,11 @@
 # Navette Phoenix V20.1 — Point de reprise du 23 novembre 2026
 
+## AAB du propriétaire vérifié — 30 novembre 2026
+
+Le propriétaire a généré l’AAB sur son PC avec succès et a fourni ce fichier pour contrôle. Le manifeste du fichier fourni indique `com.phoenix.navette`, version 20.1, code 20, API minimale 24 et cible 37. La signature est valide et le certificat correspond à l’empreinte SHA-256 d’importation communiquée par le propriétaire. Bundletool valide le format. Les bibliothèques natives 64 bits sont alignées à 16 Ko et la configuration indique `PAGE_ALIGNMENT_16K`. Les symboles de débogage natifs sont absents, conformément à l’avertissement affiché par Play Console.
+
+La capture Play Console montre la préparation d’une release de production pour le code 20 avec un avertissement. L’enregistrement final et l’envoi pour examen restent à confirmer. L’accès au navigateur partagé a atteint l’écran de connexion Google. La politique publique et la déclaration Sécurité des données restent à finaliser.
+
 ## Création de l’AAB — 30 novembre 2026
 
 Le script `android/tools/build-play-bundle.ps1` guide la création du bundle signé depuis PowerShell 5.1. Il demande les valeurs Play Console et la clé d’importation existante, puis signe avec les mots de passe saisis localement. Il utilise le code suivant le maximum renseigné et restaure les variables de signature après succès ou échec.
